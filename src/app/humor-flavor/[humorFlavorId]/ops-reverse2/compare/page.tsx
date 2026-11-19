@@ -6,6 +6,7 @@ import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
 
 import CompareClient from './compare-client'
+import { FILTERS, type Filter } from './compare-summary'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,10 +28,11 @@ export default async function OpsReverse2ComparePage({
   searchParams,
 }: {
   params: Promise<{ humorFlavorId: string }>
-  searchParams: Promise<{ a?: string; b?: string }>
+  searchParams: Promise<{ a?: string; b?: string; filter?: string }>
 }) {
   const { humorFlavorId } = await params
-  const { a: aParam, b: bParam } = await searchParams
+  const { a: aParam, b: bParam, filter: filterParam } = await searchParams
+  const filter = FILTERS.some((f) => f.id === filterParam) ? (filterParam as Filter) : 'all'
   const flavorId = Number.parseInt(humorFlavorId, 10)
   if (!Number.isFinite(flavorId)) notFound()
 
@@ -111,11 +113,13 @@ export default async function OpsReverse2ComparePage({
           </Link>
         </div>
         <p className="max-w-3xl pt-1 text-sm opacity-60">
-          Each moment&apos;s ranked outputs from two archived runs, side by side, matched by
-          moment text — for eyeballing whether a change moved the outputs. For the full
+          A summary of how two archived runs differ, then each moment&apos;s ranked outputs side by
+          side, matched by moment text — filter to the moments that changed. For the full
           step-by-step trace of a run, use the trace workbench.
         </p>
         <CompareClient
+          flavorId={flavorId}
+          filter={filter}
           runs={runs.map((r) => ({ id: r.id, label: runLabelOf(r) }))}
           aId={aId}
           bId={bId}
