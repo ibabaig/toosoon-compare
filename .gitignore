@@ -154,3 +154,6 @@ scripts/test-student-brain-output.*
 # local env (contains secrets)
 .env
 .env.bak
+
+# local env
+.env*.local
