@@ -12,10 +12,7 @@
 ## 1. Project proposal
 
 ### User persona
-**Priya, Matrix team member / humor-flavor tester.** She edits a humor flavor's prompt steps,
-re-runs the text-first (reverse) pipeline on the same batch of moments, and needs to decide
-quickly whether her change helped, hurt, or did nothing. She runs several of these comparisons a
-day and does not want to read every caption to find the few that moved.
+**Iba, Matrix team member / humor-flavor tester.** She edits a humor flavor's prompt steps, re-runs the text-first (reverse) pipeline on the same batch of moments, and needs to decide quickly whether her change helped, hurt, or did nothing. She runs several of these comparisons a day and does not want to read every caption to find the few that moved.
 
 ### Pain point
 toosoon already lets a user pick two archived runs and see each moment's ranked captions side by
@@ -29,7 +26,7 @@ entire board and diff captions by eye. There was no way to:
 
 On a 30+ moment batch this is slow and changes are easy to miss.
 
-### Proposed improvement (PM-approved scope)
+### Proposed improvement
 Keep the existing side-by-side captions and add, on the same page:
 1. a concise **batch-level summary** of coverage and output differences,
 2. **filters** for the moment-by-moment results,
