@@ -157,3 +157,5 @@ scripts/test-student-brain-output.*
 
 # local env
 .env*.local
+.vercel
+.env*

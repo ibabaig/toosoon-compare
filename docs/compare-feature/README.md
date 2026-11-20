@@ -3,7 +3,7 @@
 **Repository:** toosoon (The Matrix — Crackd prompt-chain workspace), course snapshot `486e624`
 **Page improved:** `/humor-flavor/[humorFlavorId]/ops-reverse2/compare` — "Compare two Text-first Caption Batches"
 **Status:** Iteration 1 — working first version, verified locally against the course teaching database
-**Deployed URL:** _add Vercel URL here_
+**Deployed URL:** https://toosoon-compare.vercel.app — compare page: `/humor-flavor/33/ops-reverse2/compare`
 
 ![Compare page with the new summary and filters](./compare-summary.webp)
 
@@ -154,7 +154,7 @@ To remove the demo data: `delete from public.ops_runs where label like 'DEMO —
 ---
 
 ## 6. Next steps (for PM feedback round 1)
-- Deploy to Vercel and add the URL above.
+- ~~Deploy to Vercel~~ — done: https://toosoon-compare.vercel.app
 - Collect PM feedback on usefulness, clarity of the metric definitions, and filter behavior.
 - Candidate follow-ups: a moment text search, a "swap A ↔ B" button, highlighting which individual
   captions were added/removed inside a changed moment, and checking the layout on narrow screens.
