@@ -2,7 +2,7 @@
 
 **Repository:** toosoon (The Matrix — Crackd prompt-chain workspace), course snapshot `486e624`
 **Page improved:** `/humor-flavor/[humorFlavorId]/ops-reverse2/compare` — "Compare two Text-first Caption Batches"
-**Status:** Iteration 1 — working first version, verified locally against the course teaching database
+**Status:** Iteration 2 — compares real caption batches with real student votes; iteration 1 (pipeline runs) kept as a second tab
 **Deployed URL:** https://toosoon-compare.vercel.app — compare page: `/humor-flavor/33/ops-reverse2/compare`
 
 ![Compare page with the new summary and filters](./compare-summary.webp)
@@ -45,7 +45,8 @@ filters to the moments that changed → opens one result in the trace workbench 
 |---|---|
 | `3a0b766` | Baseline: unmodified toosoon `486e624` from the course ZIP |
 | `a6d66bc` | Compare page: batch summary, moment filters, trace links (below) |
-| (this commit) | Feature README + screenshot; ignore `.env*.local` |
+| `a352bff` | Feature README + screenshot; ignore `.env*.local` |
+| (iteration 2) | Real-data source: study caption batches + student votes; swap, search, sort; layout fix |
 
 ### Files
 
@@ -110,7 +111,45 @@ page loaded and filters exercised while signed in locally (screenshot above).
 
 ---
 
+## 3b. Iteration 2 — real data (study caption batches)
+
+The teaching database has no archived pipeline runs (only the two DEMO runs), but it does hold
+20,384 real captions from 38 flavors in 86 studies, with **350,190 real student votes**. Iteration 2
+makes the compare page work on that data.
+
+- **New "Study caption batches" tab** (the default when the flavor has study captions). A *batch* is
+  one flavor's captions in one study. Batch A = one of this flavor's batches; batch B = any batch that
+  captioned the same images (the picker shows how many images are shared).
+- **Matched by image.** Each image shows the top 3 captions per side, best-liked first, with real
+  student votes (👍 / 👎, % liked and a meter) — clearly separate from model scores.
+- **Summary:** a *student verdict* card (images where students liked B more / A more / about the
+  same / too few votes / only in one batch) and a *batches* card (liked rate with the B−A change in
+  points, images, captions, votes, images with ≥20 votes).
+- **Rule:** an image counts for A or B only when both sides have ≥20 votes and the liked-rates differ by
+  ≥5 points. The page notes this is a strong hint, not a controlled A/B test.
+- **Filters** (B liked more · A liked more · About the same · Too few votes · Only in one batch),
+  **sort** (biggest difference first by default), **search**, and **open image →** per row.
+- **Both tabs:** ⇄ swap A and B, a search box, long text wraps instead of overflowing the right edge,
+  and the alt-POV count is hidden when a run didn't save it.
+- **Database:** two read-only functions total the votes in the database
+  (`supabase/migrations/20261201000000_compare_caption_batches.sql`); they run with the signed-in
+  user's own permissions.
+
+Files: `compare-batches.ts` (pure logic), `batch-client.tsx` (batch view), `compare-ui.tsx`
+(shared pickers, filter bar, styles), `compare-shell.tsx` (source tabs), plus edits to
+`compare-client.tsx` and `page.tsx`.
+
+Expected numbers on real data — flavor 85 (`ter-re-lyn-sidechat`), study `2026-02-06` vs
+`2026-02-09-extra-credit`: 27 shared images; B liked more on 5, A on 4, about the same on 18; liked
+rate 42.0% vs 41.9%.
+
+---
+
 ## 4. How to use the feature
+
+**Real data (study caption batches):** open `/humor-flavor/<flavor id>/ops-reverse2/compare` for a
+flavor that has been in a study (e.g. 85), pick batch A and B, read the student-verdict card, then
+filter to *B liked more* / *A liked more*. The steps below describe the pipeline-runs tab.
 
 1. Sign in to the Matrix and open a humor flavor.
 2. Go to the **Reverse Flavor Inspector** (`ops-reverse2`) and click its **compare** link, or open
@@ -148,6 +187,9 @@ page loaded and filters exercised while signed in locally (screenshot above).
 4. Run `scripts/demo/seed-compare-demo.sql` in the Supabase SQL editor to add the demo runs.
 5. With Node 24: `npm ci` then `npm run dev`, and open `http://localhost:3003`.
 6. Sign in once, then set `is_matrix_admin = true` on your row in `public.profiles` and sign in again.
+7. Apply `supabase/migrations/20261201000000_compare_caption_batches.sql` for the batches tab.
+8. To run flavors yourself, add `OPENAI_API_KEY=sk-…` to `.env.local` (also `X_AI_KEY` /
+   `GOOGLE_AI_API_KEY` for grok / gemini steps) and restart the dev server.
 
 To remove the demo data: `delete from public.ops_runs where label like 'DEMO — %';`
 
@@ -156,5 +198,6 @@ To remove the demo data: `delete from public.ops_runs where label like 'DEMO —
 ## 6. Next steps (for PM feedback round 1)
 - ~~Deploy to Vercel~~ — done: https://toosoon-compare.vercel.app
 - Collect PM feedback on usefulness, clarity of the metric definitions, and filter behavior.
-- Candidate follow-ups: a moment text search, a "swap A ↔ B" button, highlighting which individual
-  captions were added/removed inside a changed moment, and checking the layout on narrow screens.
+- ~~Moment search, swap A ↔ B, layout on narrow screens~~ — done in iteration 2.
+- Candidate follow-ups: caption-level diff inside a changed moment, per-moment A/B verdicts saved by
+  testers, fuzzy moment matching, and including forward `ops` runs in the runs tab.

@@ -1,13 +1,11 @@
 'use client'
 
-/* eslint-disable react/no-danger */
 // compare client: two run pickers, a batch-level summary, moment filters, and
 // the before/after board. Read-only; the per-step traces live on the Reverse
 // Flavor Inspector (ops-reverse2) — each moment links there for closer review.
 import { useRouter } from 'next/navigation'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
-import { OPS2_CSS } from '../../ops2/trace-lib'
 import { isAltResult, povFunnelOf, type RevResult } from '../reverse-trace-lib'
 
 import {
@@ -15,6 +13,7 @@ import {
   matchesFilter,
   outcomeOf,
   pairMoments,
+  resultsOf,
   summarizeRun,
   type Change,
   type Filter,
@@ -22,6 +21,7 @@ import {
   type Pair,
   type RunSummary,
 } from './compare-summary'
+import { FilterBar, Pickers, urlWith } from './compare-ui'
 
 type Props = {
   flavorId: number
@@ -40,52 +40,32 @@ const CHANGE_CHIP: Record<Change, { label: string; cls: string }> = {
   'only-b': { label: 'only in B', cls: 'chip bad-chip' },
 }
 
-const COMPARE_CSS = `
-.ops2root .cmp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0 4px}
-.ops2root .cmp-card{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px}
-.ops2root .cmp-card h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:0 0 6px}
-.ops2root .cmp-card table{width:100%;font-size:13.5px;border-collapse:collapse}
-.ops2root .cmp-card td{padding:2px 0}
-.ops2root .cmp-card td.n{text-align:right;font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-.ops2root .cmp-card td.d{text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:12px;width:56px}
-.ops2root .cmp-big{font-size:26px;font-weight:600;line-height:1.1}
-.ops2root .cmp-filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
-.ops2root .cmp-filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer}
-.ops2root .cmp-filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.ops2root .cmp-filters button:disabled{opacity:.45;cursor:default}
-.ops2root .cmp-row{scroll-margin-top:64px}
-.ops2root .cmp-row:target>.cmp-head{background:var(--mid-bg)}
-`
 
 // One run's ranked outputs for one moment — a cell of the board.
 function ResultsCell({ row, side }: { row: MomentRow | null; side: 'A' | 'B' }) {
   if (!row)
-    return (
-      <div className="rounded border p-2 text-sm" style={{ borderColor: 'var(--line)', color: 'var(--dim)' }}>
-        not in run {side}
-      </div>
-    )
+    return <div className="cmp-cell empty">not in run {side}</div>
   const results = (Array.isArray((row.outputs as Record<string, unknown>)?.results)
     ? (row.outputs as Record<string, unknown>).results
     : []) as RevResult[]
   const f = povFunnelOf(row.outputs)
   return (
-    <div className="rounded border p-2" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
-      <div className="mb-1 font-mono text-xs" style={{ color: f.ranked.alt ? 'var(--accent)' : 'var(--dim)' }}>
-        {results.length} ranked · {f.ranked.alt}/{f.ranked.total} alt-POV
+    <div className="cmp-cell">
+      <div className="cmp-colhead" style={{ color: f.ranked.alt ? 'var(--accent)' : undefined }}>
+        {side} · {results.length} ranked
+        {f.picks.total ? ` · ${f.ranked.alt}/${f.ranked.total} alt-POV` : ''}
       </div>
       {results.length ? (
         results.map((r, i) => (
           <div
             key={i}
-            className="flex items-start gap-2 py-1.5"
-            style={{ borderTop: i ? '1px solid var(--line)' : 'none' }}
+            className="cmp-cap"
           >
             {r.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={r.imageUrl} alt={r.imageKey} style={{ width: 48, borderRadius: 6 }} />
             ) : null}
-            <div className="min-w-0 text-sm">
+            <div className="min-w-0 t">
               “{r.caption}”
               <div className="text-xs" style={{ color: 'var(--dim)' }}>
                 {isAltResult(row.outputs, r) ? (
@@ -135,11 +115,7 @@ function SummaryPanel({ pairs, a, b }: { pairs: Pair[]; a: RunSummary; b: RunSum
       <div className="cmp-card">
         <h3>Coverage</h3>
         <div className="cmp-big">
-          {count('changed')}
-          <span className="dim" style={{ fontSize: 15, fontWeight: 400 }}>
-            {' '}
-            of {matched} matched moments changed
-          </span>
+          {count('changed')} <span className="dim">of {matched} matched moments changed</span>
         </div>
         <table>
           <tbody>
@@ -187,111 +163,86 @@ function SummaryPanel({ pairs, a, b }: { pairs: Pair[]; a: RunSummary; b: RunSum
 
 export default function CompareClient({ flavorId, runs, aId, bId, filter, aMoments, bMoments }: Props) {
   const router = useRouter()
-  const setParam = (key: 'a' | 'b' | 'filter', value: string) => {
-    const q = new URLSearchParams(window.location.search)
-    if (value) q.set(key, value)
-    else q.delete(key)
-    router.push(`?${q.toString()}`, { scroll: key !== 'filter' })
-  }
-  const inputStyle = { background: 'var(--panel)', borderColor: 'var(--line)' }
+  const [search, setSearch] = useState('')
+  const go = (params: Record<string, string | null>, scroll = true) => router.push(urlWith(params), { scroll })
   const aLabel = runs.find((r) => r.id === aId)?.label ?? '—'
   const bLabel = runs.find((r) => r.id === bId)?.label ?? '—'
 
   const pairs = useMemo(() => pairMoments(aMoments, bMoments), [aMoments, bMoments])
   const aSum = useMemo(() => summarizeRun(aMoments), [aMoments])
   const bSum = useMemo(() => summarizeRun(bMoments), [bMoments])
-  const shown = pairs.filter((p) => matchesFilter(p, filter))
+  const q = search.trim().toLowerCase()
+  const searched = useMemo(
+    () =>
+      q
+        ? pairs.filter((p) =>
+            [p.moment, ...[p.a, p.b].flatMap((r) => resultsOf(r).map((x) => x.caption ?? ''))]
+              .join(' \n ')
+              .toLowerCase()
+              .includes(q)
+          )
+        : pairs,
+    [pairs, q]
+  )
+  const shown = searched.filter((p) => matchesFilter(p, filter))
   const traceHref = (runId: string, row: MomentRow) =>
     `/humor-flavor/${flavorId}/ops-reverse2?run=${runId}&moment=${row.runImageId}`
 
-  return (
-    <div className="ops2root -mx-6 mt-4 px-6 py-2">
-      <style
-        dangerouslySetInnerHTML={{
-          __html: OPS2_CSS + COMPARE_CSS + '.ops2root{--bg:rgb(var(--canvas))}',
-        }}
-      />
+  if (!runs.length)
+    return (
+      <p className="cmp-empty">
+        This flavor has no archived pipeline runs yet. Run a batch on the Reverse Flavor Inspector, or
+        switch to study caption batches above.
+      </p>
+    )
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block pb-1 text-xs" style={{ color: 'var(--dim)' }}>
-            run A — left column
-          </label>
-          <select
-            className="w-full rounded border px-2 py-1 text-sm"
-            style={inputStyle}
-            value={aId ?? ''}
-            onChange={(e) => setParam('a', e.target.value)}
-          >
-            {runs.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block pb-1 text-xs" style={{ color: 'var(--dim)' }}>
-            run B — right column
-          </label>
-          <select
-            className="w-full rounded border px-2 py-1 text-sm"
-            style={inputStyle}
-            value={bId ?? ''}
-            onChange={(e) => setParam('b', e.target.value)}
-          >
-            <option value="">— pick the run to compare against —</option>
-            {runs
-              .filter((r) => r.id !== aId)
-              .map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-          </select>
-        </div>
-      </div>
+  return (
+    <>
+      <Pickers
+        aLabel="Run A (left)"
+        bLabel="Run B (right)"
+        aValue={aId ?? ''}
+        bValue={bId ?? ''}
+        aOptions={runs.map((r) => ({ value: r.id, label: r.label }))}
+        bOptions={runs.filter((r) => r.id !== aId).map((r) => ({ value: r.id, label: r.label }))}
+        bPlaceholder="— pick the run to compare against —"
+        onA={(v) => go({ a: v, b: v === bId ? null : bId })}
+        onB={(v) => go({ b: v })}
+        onSwap={() => aId && bId && go({ a: bId, b: aId })}
+      />
 
       {bId ? (
         <section className="py-2">
           <SummaryPanel pairs={pairs} a={aSum} b={bSum} />
-          <p className="dim small">
+          <p className="cmp-note">
             Moments are matched by exact moment text. “Changed” means the outcome or the ranked
-            caption list (order included) differs. Scores are model-derived, not human ratings.
+            caption list (order included) differs. <b>Model scores</b> are produced by the model
+            during ranking — they are not human ratings.
           </p>
 
-          <div className="cmp-filters" role="toolbar" aria-label="Filter moments">
-            {FILTERS.map((f) => {
-              const n = pairs.filter((p) => matchesFilter(p, f.id)).length
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  title={f.hint}
-                  aria-pressed={filter === f.id}
-                  disabled={!n && filter !== f.id}
-                  onClick={() => setParam('filter', f.id === 'all' ? '' : f.id)}
-                >
-                  {f.label} ({n})
-                </button>
-              )
-            })}
-          </div>
+          <FilterBar
+            filters={FILTERS}
+            active={filter}
+            countOf={(f) => searched.filter((p) => matchesFilter(p, f)).length}
+            onPick={(f) => go({ filter: f === 'all' ? null : f }, false)}
+            search={search}
+            onSearch={setSearch}
+            searchPlaceholder="search moments or captions…"
+          />
 
-          <h2 style={{ marginTop: '.6em' }}>
-            Outputs, A → B{' '}
-            <span className="dim small">
-              left: {aLabel} · right: {bLabel} — showing {shown.length} of {pairs.length} moments
-            </span>
-          </h2>
+          <p className="dim small" style={{ margin: '6px 0 10px' }}>
+            Showing {shown.length} of {pairs.length} moments · left: {aLabel} · right: {bLabel}
+          </p>
           {shown.length ? (
             shown.map((p) => {
               const chip = CHANGE_CHIP[p.change]
               return (
-                <div key={p.key} id={`m-${p.key}`} className="cmp-row mb-5">
-                  <div className="cmp-head flex flex-wrap items-baseline gap-2 rounded py-1">
+                <div key={p.key} id={`m-${p.key}`} className="cmp-row">
+                  <div className="cmp-head">
                     <span className={chip.cls}>{chip.label}</span>
-                    <span className="text-sm font-semibold">{p.moment || '(empty moment text)'}</span>
+                    <span className="text-sm font-semibold" style={{ overflowWrap: 'anywhere' }}>
+                      {p.moment || '(empty moment text)'}
+                    </span>
                     {p.a && p.b ? (
                       <span className="dim small mono">
                         captions {p.aCount} → {p.bCount}
@@ -302,7 +253,7 @@ export default function CompareClient({ flavorId, runs, aId, bId, filter, aMomen
                       {p.b && bId ? <a href={traceHref(bId, p.b)}>open B trace →</a> : null}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="cmp-cols">
                     <ResultsCell row={p.a} side="A" />
                     <ResultsCell row={p.b} side="B" />
                   </div>
@@ -310,15 +261,16 @@ export default function CompareClient({ flavorId, runs, aId, bId, filter, aMomen
               )
             })
           ) : (
-            <p className="py-4 text-sm dim">No moments match this filter.</p>
+            <p className="cmp-empty">
+              No moments match{q ? ` “${search.trim()}” with` : ''} this filter.
+            </p>
           )}
         </section>
       ) : (
-        <p className="py-6 text-sm" style={{ color: 'var(--dim)' }}>
-          pick a run B above to see a summary of how the two runs differ, then their outputs side
-          by side
+        <p className="cmp-empty">
+          Pick run B above to see a summary of how the two runs differ, then their outputs side by side.
         </p>
       )}
-    </div>
+    </>
   )
 }
