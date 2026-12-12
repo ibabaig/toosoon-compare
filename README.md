@@ -5,6 +5,8 @@ adding a new feature to the humor project
 
 **Live:** https://toosoon-compare.vercel.app (sign-in required) · compare page: `/humor-flavor/<id>/ops-reverse2/compare`
 
+Pushes to `main` deploy to production on Vercel automatically; other branches get preview deployments.
+
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
