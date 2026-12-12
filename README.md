@@ -7,6 +7,11 @@ adding a new feature to the humor project
 
 Pushes to `main` deploy to production on Vercel automatically; other branches get preview deployments.
 
+**Versions** (one Vercel deployment each; details in [docs/compare-feature/VERSIONS.md](docs/compare-feature/VERSIONS.md)):
+[v1](https://toosoon-compare-v1.vercel.app) first compare page ·
+[v2](https://toosoon-compare-v2.vercel.app) real student-vote batches ·
+[v3](https://toosoon-compare-v3.vercel.app) PM feedback applied (= production)
+
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
