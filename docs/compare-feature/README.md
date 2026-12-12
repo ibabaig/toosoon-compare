@@ -4,6 +4,7 @@
 **Page improved:** `/humor-flavor/[humorFlavorId]/ops-reverse2/compare` — "Compare two Text-first Caption Batches"
 **Status:** Iteration 2 — compares real caption batches with real student votes; iteration 1 (pipeline runs) kept as a second tab
 **Deployed URL:** https://toosoon-compare.vercel.app — compare page: `/humor-flavor/33/ops-reverse2/compare`
+**Repository:** https://github.com/ibabaig/toosoon-compare
 
 ![Compare page with the new summary and filters](./compare-summary.webp)
 

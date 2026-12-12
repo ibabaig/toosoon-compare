@@ -1,3 +1,12 @@
+# toosoon-compare
+adding a new feature to the humor project
+
+**The feature:** a two-run comparison for the Matrix: a batch-level summary, filters for what changed, and real student votes next to model scores. See [docs/compare-feature/README.md](docs/compare-feature/README.md) for the proposal, change log and how to use it.
+
+**Live:** https://toosoon-compare.vercel.app (sign-in required) · compare page: `/humor-flavor/<id>/ops-reverse2/compare`
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
