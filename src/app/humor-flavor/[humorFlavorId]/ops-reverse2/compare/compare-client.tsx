@@ -248,9 +248,17 @@ export default function CompareClient({ flavorId, runs, aId, bId, filter, aMomen
                         captions {p.aCount} → {p.bCount}
                       </span>
                     ) : null}
-                    <span className="small ml-auto flex gap-3">
-                      {p.a && aId ? <a href={traceHref(aId, p.a)}>open A trace →</a> : null}
-                      {p.b && bId ? <a href={traceHref(bId, p.b)}>open B trace →</a> : null}
+                    <span className="ml-auto flex gap-2">
+                      {p.a && aId ? (
+                        <a className="cmp-btn" href={traceHref(aId, p.a)}>
+                          Open A trace →
+                        </a>
+                      ) : null}
+                      {p.b && bId ? (
+                        <a className="cmp-btn" href={traceHref(bId, p.b)}>
+                          Open B trace →
+                        </a>
+                      ) : null}
                     </span>
                   </div>
                   <div className="cmp-cols">

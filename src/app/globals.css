@@ -168,10 +168,11 @@
   }
 
   /* Global density knob: Tailwind text/spacing utilities are rem-based, so
-     shrinking the root font size compacts every font size, padding, margin,
-     and gap in the app proportionally. 87.5% = 14px base. */
+     the root font size scales every font size, padding, margin, and gap in
+     the app proportionally. 100% = 16px base (was 87.5% / 14px — PM
+     feedback: the app read as "zoomed out" and was hard to read). */
   html {
-    font-size: 87.5%;
+    font-size: 100%;
   }
 
   body {
@@ -273,3 +274,17 @@
     transform: translateY(0);
   }
 }
+
+/* Readability floor (PM feedback). Many components size text in fixed pixels
+   (text-[9px]..text-[13px]), which ignore the root size above. Remap them to
+   rem so they grow with it, and lift the smallest labels to a legible size.
+   Unlayered, so these win over Tailwind's generated utilities. */
+.text-\[8px\] { font-size: 0.6875rem; }
+.text-\[9px\] { font-size: 0.75rem; }
+.text-\[10px\] { font-size: 0.75rem; }
+.text-\[11px\] { font-size: 0.8125rem; }
+.text-\[12px\] { font-size: 0.875rem; }
+.text-\[12\.5px\] { font-size: 0.875rem; }
+.text-\[13px\] { font-size: 0.9375rem; }
+.text-\[15px\] { font-size: 1.0625rem; }
+.text-\[17px\] { font-size: 1.1875rem; }

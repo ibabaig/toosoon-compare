@@ -100,7 +100,7 @@ export default function AppHeader({
   return (
     <div className="relative">
       <header className="sticky top-0 z-30 w-full border-b border-[rgb(var(--panel)/0.4)] bg-[rgb(var(--panel)/0.85)] backdrop-blur px-4 py-1.5 select-none">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4">
           {/* Left Side: Branding */}
           {resolvedTitleHref ? (
             <Link

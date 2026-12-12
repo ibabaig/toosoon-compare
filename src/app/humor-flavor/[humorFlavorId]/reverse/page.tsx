@@ -6,6 +6,8 @@ import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
 
 import { loadReverseData } from './load-data'
+import { isStudentBrainConfigured } from '@/utils/student-brain'
+
 import ReverseClient from './reverse-client'
 
 export const generateMetadata = flavorPageMetadata('reverse')
@@ -93,6 +95,7 @@ export default async function HumorFlavorReversePage({
             initialProfiles={profiles}
             profilesTableMissing={profilesTableMissing}
             initialSetId={initialSetId}
+            sidechatConnected={isStudentBrainConfigured()}
           />
         </div>
       </div>

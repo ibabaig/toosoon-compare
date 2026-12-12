@@ -152,10 +152,19 @@ export default function TimezoneSelect() {
 
   return (
     <div ref={wrapperRef} className="relative">
-      <label htmlFor={inputId} className="sr-only">
-        Timezone
+      {/* PM feedback: picking a zone seemed to do nothing. It only changes the
+          clock times shown on caption lists, so say that up front. */}
+      <div className="flex items-center gap-2">
+      <label
+        htmlFor={inputId}
+        className="hidden whitespace-nowrap text-xs font-semibold text-[rgb(var(--muted))] xl:inline"
+        title="Changes the time zone used for caption timestamps (e.g. on a flavor's Captions page). Nothing else on the page depends on it."
+      >
+        Show times in
       </label>
-      <div className="flex h-8 w-48 items-center gap-2 rounded-full border border-[rgb(var(--muted)/0.4)] bg-[rgb(var(--panel)/0.85)] px-3 transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[rgb(var(--accent-strong))] dark:bg-[rgb(var(--panel)/0.1)]">
+      <div
+        title="Time zone for caption timestamps (a flavor's Captions page). Other pages don't use it."
+        className="flex h-8 w-56 items-center gap-2 rounded-full border border-[rgb(var(--muted)/0.4)] bg-[rgb(var(--panel)/0.85)] px-3 transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[rgb(var(--accent-strong))] dark:bg-[rgb(var(--panel)/0.1)]">
         <input
           id={inputId}
           ref={inputRef}
@@ -173,7 +182,7 @@ export default function TimezoneSelect() {
             setHasTypedSinceOpen(false)
           }}
           onKeyDown={handleKeyDown}
-          className="w-full bg-transparent text-[10px] font-semibold tracking-[0.18em] text-[rgb(var(--ink))] placeholder:text-[rgb(var(--muted))] focus:outline-none dark:text-[rgb(var(--on-primary))]"
+          className="w-full bg-transparent text-xs font-semibold tracking-wide text-[rgb(var(--ink))] placeholder:text-[rgb(var(--muted))] focus:outline-none dark:text-[rgb(var(--on-primary))]"
           role="combobox"
           aria-expanded={isOpen}
           aria-controls={listboxId}
@@ -211,13 +220,14 @@ export default function TimezoneSelect() {
           </svg>
         </button>
       </div>
+      </div>
 
       {isOpen ? (
         <ul
           id={listboxId}
           role="listbox"
           aria-labelledby={inputId}
-          className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-[rgb(var(--gloss)/0.7)] bg-[rgb(var(--panel)/0.95)] p-1 text-[10px] font-semibold tracking-[0.16em] text-[rgb(var(--ink))] shadow-[0_24px_45px_-36px_rgb(var(--shadow)/0.45)] backdrop-blur dark:border-[rgb(var(--gloss)/0.2)] dark:bg-[rgb(var(--shadow-strong)/0.95)] dark:text-[rgb(var(--ink)/0.9)]"
+          className="absolute right-0 z-30 mt-2 max-h-64 w-56 overflow-y-auto rounded-2xl border border-[rgb(var(--gloss)/0.7)] bg-[rgb(var(--panel)/0.95)] p-1 text-xs font-semibold tracking-wide text-[rgb(var(--ink))] shadow-[0_24px_45px_-36px_rgb(var(--shadow)/0.45)] backdrop-blur dark:border-[rgb(var(--gloss)/0.2)] dark:bg-[rgb(var(--shadow-strong)/0.95)] dark:text-[rgb(var(--ink)/0.9)]"
         >
           {filteredOptions.length ? (
             filteredOptions.map((zone, index) => {

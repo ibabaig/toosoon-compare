@@ -286,8 +286,8 @@ export default function BatchClient({
                         ) : null}
                       </span>
                     ) : null}
-                    <a className="small ml-auto" href={`/image/${p.key}`}>
-                      open image →
+                    <a className="cmp-btn ml-auto" href={`/image/${p.key}`}>
+                      Open image →
                     </a>
                   </div>
                   <div className="flex gap-3">

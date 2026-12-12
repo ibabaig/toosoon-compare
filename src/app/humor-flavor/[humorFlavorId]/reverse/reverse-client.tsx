@@ -625,6 +625,7 @@ export default function ReverseClient({
   initialProfiles,
   profilesTableMissing,
   initialSetId,
+  sidechatConnected = true,
 }: {
   flavorId: number
   flavorSlug: string
@@ -634,6 +635,9 @@ export default function ReverseClient({
   initialProfiles: ReverseProfile[]
   profilesTableMissing: boolean
   initialSetId: number | null
+  // false when this deployment has no Student Brain credentials: the live
+  // Sidechat fetch is disabled with a plain notice instead of erroring.
+  sidechatConnected?: boolean
 }) {
   // Which surface is active: one moment step-by-step, or many moments
   // end-to-end. Chosen up top so both entry points are visible immediately.
@@ -2229,11 +2233,18 @@ export default function ReverseClient({
                 </span>
               ) : null}
             </div>
+            {!sidechatConnected ? (
+              <p className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-[rgb(var(--ink))]">
+                The live Sidechat feed isn&apos;t connected on this deployment (it needs the
+                course&apos;s Student Brain API keys). Type your own moments or use the default
+                topics below{sidechatArchive.length ? ', or load an archived clustering' : ''}.
+              </p>
+            ) : null}
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={fetchSidechatClustering}
-                disabled={sidechatLoading || batchRunning}
+                disabled={sidechatLoading || batchRunning || !sidechatConnected}
                 className="rounded-lg bg-[rgb(var(--accent-strong))] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:opacity-40"
                 title="Fetch the last N days of Sidechat posts from the Student Brain feed, cluster them by event (two to three minutes for 7 days), and archive the result"
               >
@@ -2295,7 +2306,7 @@ export default function ReverseClient({
               </p>
             ) : null}
             {sidechatError ? (
-              <p className="mt-2 text-xs text-red-600 dark:text-red-400">
+              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
                 Sidechat: {sidechatError}
               </p>
             ) : null}

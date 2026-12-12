@@ -55,7 +55,7 @@ export default async function HomePage() {
     <main className="relative flex min-h-screen flex-col">
       <AppHeader titleHref={null} showLogout={Boolean(user)} />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 items-start gap-4 px-4 py-4">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 items-start gap-4 px-4 py-4">
         {user ? (
           <>
             <aside className="hidden w-44 shrink-0 lg:block">

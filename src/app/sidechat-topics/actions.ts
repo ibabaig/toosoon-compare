@@ -14,6 +14,7 @@ import {
   getStudentBrainNewestSidechatPostAt,
   getStudentBrainOutputText,
   getStudentBrainSidechatPosts,
+  StudentBrainNotConnectedError,
 } from '@/utils/student-brain'
 
 import {
@@ -106,6 +107,7 @@ const loadWindowPosts = async (
     const { posts } = await getStudentBrainSidechatPosts(windowStart)
     return { posts, windowStart: windowStart.toISOString() }
   } catch (err) {
+    if (err instanceof StudentBrainNotConnectedError) return { error: err.message }
     return {
       error: `Student Brain sidechat-posts fetch failed: ${err instanceof Error ? err.message : String(err)}`,
     }

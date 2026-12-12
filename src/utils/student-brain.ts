@@ -7,10 +7,31 @@ type OAuthTokenResponse = {
   access_token?: string
 }
 
+// The Student Brain is the course's private API. Deployments without its
+// credentials (local copies, class deployments) can't reach it, so callers
+// check this first and show a plain notice instead of a raw config error.
+const STUDENT_BRAIN_ENV = ['STUDENT_BRAIN_API_URL', 'STUDENT_BRAIN_CLIENT_ID', 'STUDENT_BRAIN_CLIENT_SECRET'] as const
+
+export const STUDENT_BRAIN_NOT_CONNECTED =
+  'The live Sidechat feed (Student Brain) is not connected on this deployment. ' +
+  'Type your own moments or use the default topics instead.'
+
+export function isStudentBrainConfigured(): boolean {
+  return STUDENT_BRAIN_ENV.every((name) => Boolean(process.env[name]?.trim()))
+}
+
+export class StudentBrainNotConnectedError extends Error {
+  constructor() {
+    super(STUDENT_BRAIN_NOT_CONNECTED)
+    this.name = 'StudentBrainNotConnectedError'
+  }
+}
+
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim()
 
   if (!value) {
+    if ((STUDENT_BRAIN_ENV as readonly string[]).includes(name)) throw new StudentBrainNotConnectedError()
     throw new Error(`Missing required environment variable: ${name}`)
   }
 
