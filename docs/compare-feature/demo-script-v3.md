@@ -29,9 +29,13 @@ Use flavor **85** for the compare page, opened on the exact pair the script uses
 
 > "v1 lined two runs up by moment and told me 'N of M moments changed'. That was useful, but only for runs from one specific runner. On most flavors this page was empty. And the only score was the model grading itself, not real students."
 
-## 1:20–2:30 · Real data: v2  *(switch to v2 tab, flavor 85 compare)*
+## 1:20–2:30 · Real data: v2  *(v2 tab for a few seconds, then the v3 tab, both on the flavor 85 compare link)*
 
 > "Our PM's first push was: make it work on real data. So in v2 the default is **Study caption batches**. These are captions students actually voted on."
+
+*On the v2 tab, just show the batch pickers and the "Study caption batches" tab for about 5 seconds. (v2's compare page shipped with a styling bug, so don't linger on it.) Then switch to the v3 tab on the same link.*
+
+> "Here's the same view in the latest version. The data and features are from v2, and v3 is just easier to read."
 
 *Point at the summary card.*
 
@@ -63,7 +67,9 @@ Use flavor **85** for the compare page, opened on the exact pair the script uses
 
 *Point at the header's "Show times in" picker.*
 
-> "**Four:** 'I picked a country and nothing happened.' That's actually a time-zone picker for caption timestamps, and it never said so. Now it's labelled, with a tooltip saying exactly what it changes."
+*Open the Run archive (left menu), then pick another zone in "Show times in" (e.g. Los Angeles) and watch the run times shift. Switch back to New York afterwards.*
+
+> "**Four:** 'I picked a country and nothing happened.' It's actually a time-zone picker, and on the live site it really did nothing: times were set on the server in UTC. Now it's labelled, and every run time in the app changes the moment you pick a zone."
 
 *Open a flavor's Batch Runner (reverse page) and scroll to the Sidechat source.*
 
@@ -84,5 +90,6 @@ Use flavor **85** for the compare page, opened on the exact pair the script uses
 ### Recording checklist
 - [ ] Sign in on all three tabs before recording (v1 and v2 need their own sign-in).
 - [ ] Browser zoom 100%, window about 1440×900.
-- [ ] Use flavor 85 so the numbers match: 27 shared images, 5 / 4 / 18, 42.0% vs 41.9%.
+- [ ] Use flavor 85 so the numbers match: 27 shared images, 5 / 4 / 18, 42.0% vs 41.9%. Open the v2 and v3 tabs on the pinned compare link.
+- [ ] Set "Show times in" to America/New_York before recording.
 - [ ] Hide the bookmarks bar and close unrelated tabs.
