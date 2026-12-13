@@ -395,6 +395,30 @@ const ENV_KEY: Record<ProviderType, string> = {
   gemini: 'GOOGLE_AI_API_KEY',
 }
 
+const PROVIDER_NAME: Record<ProviderType, string> = {
+  openai: 'OpenAI',
+  grok: 'xAI (Grok)',
+  gemini: 'Google Gemini',
+}
+
+// Plain-language failures (PM feedback: raw config errors read as "broken").
+// Says which model needs which provider, and the one-click way around it.
+const providerMissingMessage = (provider: ProviderType, model: string): string =>
+  `This step uses ${model}, which runs on ${PROVIDER_NAME[provider]}, and ${PROVIDER_NAME[provider]} isn't ` +
+  `connected on this deployment (no ${ENV_KEY[provider]}). Switch the step's model to a Gemini model ` +
+  `(e.g. gemini-3.5-flash-lite) on the Flavor Maker, or add the key to the server environment.`
+
+const explainProviderError = (provider: ProviderType, model: string, status: number, detail: string): string => {
+  const d = detail.toLowerCase()
+  if (status === 401 || status === 403 || d.includes('invalid api key') || d.includes('api key not valid'))
+    return `${PROVIDER_NAME[provider]} rejected this deployment's API key, so ${model} can't run. Switch the step to a Gemini model or replace the key. (${detail.slice(0, 160)})`
+  if (status === 429 && (d.includes('quota') || d.includes('credit') || d.includes('billing') || d.includes('insufficient')))
+    return `${PROVIDER_NAME[provider]} is out of credits for this deployment, so ${model} can't run. Switch the step to a Gemini model, or add credits. (${detail.slice(0, 160)})`
+  if (status === 429 || status === 503)
+    return `${PROVIDER_NAME[provider]} is busy right now (HTTP ${status}). Wait a minute and run again, or switch to a lighter model such as gemini-3.5-flash-lite.`
+  return `${PROVIDER_NAME[provider]} API error: ${detail}`
+}
+
 const sample = <T,>(rows: T[], count: number): T[] => {
   if (rows.length <= count) return rows
   const copy = [...rows]
@@ -650,10 +674,7 @@ export async function runStepAction(
   const provider = providerFor(input.providerModelId)
   const apiKey = process.env[ENV_KEY[provider]]
   if (!apiKey) {
-    return {
-      ok: false,
-      error: `Missing ${ENV_KEY[provider]} in the server environment. Add it locally or to the deployed branch environment variables, then rebuild or restart, to run ${provider} steps.`,
-    }
+    return { ok: false, error: providerMissingMessage(provider, input.providerModelId) }
   }
 
   // Load the image plus the values to resolve image-based variables. Steps run
@@ -922,7 +943,7 @@ export async function runStepAction(
       }
       return {
         ok: false,
-        error: `${provider} API error: ${detail}`,
+        error: explainProviderError(provider, input.providerModelId, response.status, String(detail)),
         resolvedUserPrompt,
         resolvedSystemPrompt,
       }
@@ -1007,7 +1028,7 @@ export async function diagnoseJokeAction(input: {
   const provider = providerFor(providerModelId)
   const apiKey = process.env[ENV_KEY[provider]]
   if (!apiKey) {
-    return { ok: false, error: `Missing ${ENV_KEY[provider]} in the environment.` }
+    return { ok: false, error: providerMissingMessage(provider, providerModelId) }
   }
 
   const trace = input.steps
@@ -1087,7 +1108,7 @@ export async function diagnoseJokeAction(input: {
     })
     if (!response.ok) {
       const errText = await response.text()
-      return { ok: false, error: `${provider} API error: ${errText.slice(0, 300)}` }
+      return { ok: false, error: explainProviderError(provider, providerModelId, response.status, errText.slice(0, 300)) }
     }
     const data = await response.json()
     const text = parseResponse(data, provider)
@@ -1235,7 +1256,7 @@ export async function chatAction(input: {
   const providerModelId = input.providerModelId
   const provider = providerFor(providerModelId)
   const apiKey = process.env[ENV_KEY[provider]]
-  if (!apiKey) return { ok: false, error: `Missing ${ENV_KEY[provider]} in the environment.` }
+  if (!apiKey) return { ok: false, error: providerMissingMessage(provider, providerModelId) }
   if (provider === 'gemini') return { ok: false, error: 'The workshop chat runs on OpenAI-style models only.' }
   const isReasoning = /^o\d/.test(providerModelId) || providerModelId.startsWith('gpt-5')
   const body = {
@@ -1260,7 +1281,7 @@ export async function chatAction(input: {
     )
     if (!response.ok) {
       const errText = await response.text()
-      return { ok: false, error: `${provider} API error: ${errText.slice(0, 300)}` }
+      return { ok: false, error: explainProviderError(provider, providerModelId, response.status, errText.slice(0, 300)) }
     }
     const data = await response.json()
     const text = parseResponse(data, provider)

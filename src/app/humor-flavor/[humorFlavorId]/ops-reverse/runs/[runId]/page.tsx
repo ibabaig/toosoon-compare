@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import { namesByProfileId } from '../../../ops/who-ran-it'
 
@@ -118,6 +119,7 @@ export default async function OpsReverseRunPage({
   if (!Number.isFinite(flavorId)) notFound()
 
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -208,7 +210,7 @@ export default async function OpsReverseRunPage({
           </h1>
           <p className="text-sm text-[rgb(var(--muted))]">
             {(runRow.study_image_set_slug as string | null) ?? 'text-first run'}{' '}
-            · {new Date(runRow.started_datetime_utc as string).toLocaleString()}
+            · {formatFull(runRow.started_datetime_utc as string, tz)}
             {ranBy ? ` · ran by ${ranBy}` : ''}
           </p>
         </div>

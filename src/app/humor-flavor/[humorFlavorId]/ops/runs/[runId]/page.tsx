@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import { namesByProfileId } from '../../who-ran-it'
 
@@ -56,6 +57,7 @@ export default async function OpsRunPage({
   if (!Number.isFinite(flavorId)) notFound()
 
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -164,7 +166,7 @@ export default async function OpsRunPage({
             </Link>
           </div>
           <p className="text-xs uppercase tracking-[0.4em] text-[rgb(var(--muted))]">
-            {run.setSlug ?? 'batch run'} · {new Date(run.started).toLocaleString()}
+            {run.setSlug ?? 'batch run'} · {formatFull(run.started, tz)}
             {ranBy ? ` · ran by ${ranBy}` : ''}
           </p>
           <h1 className="text-3xl font-semibold sm:text-4xl">

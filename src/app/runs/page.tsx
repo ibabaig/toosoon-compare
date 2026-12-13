@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import CancelRunButton from '../humor-flavor/[humorFlavorId]/ops/runs/cancel-run-button'
 import { namesByProfileId } from '../humor-flavor/[humorFlavorId]/ops/who-ran-it'
@@ -29,15 +30,6 @@ type RunRow = {
   surface: string | null
 }
 
-const fmt = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : '—'
 
 // Run labels start with the flavor slug ("<slug> · reverse study · 3
 // moments"); the slug is noise here, so show only what comes after it.
@@ -63,6 +55,7 @@ export const metadata = pageMetadata('runs')
 
 export default async function GlobalRunsPage() {
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -134,7 +127,7 @@ export default async function GlobalRunsPage() {
                       className="border-t border-[rgb(var(--gloss)/0.3)] hover:bg-[rgb(var(--panel)/0.5)] dark:border-[rgb(var(--gloss)/0.1)]"
                     >
                       <td className="whitespace-nowrap px-3 py-2 text-[12px] text-[rgb(var(--muted))]">
-                        {fmt(run.started_datetime_utc)}
+                        {formatShort(run.started_datetime_utc, tz)}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-right text-[12px]">
                         <Link

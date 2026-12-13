@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import BatchClient from './batch-client'
 import {
@@ -91,6 +92,7 @@ export default async function OpsReverse2ComparePage({
   if (!Number.isFinite(flavorId)) notFound()
 
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -133,12 +135,7 @@ export default async function OpsReverse2ComparePage({
   const runLabelOf = (r: RunRow) =>
     (r.label || r.study_image_set_slug || r.id.slice(0, 8)) +
     ' · ' +
-    new Date(r.started_datetime_utc).toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    }) +
+    formatShort(r.started_datetime_utc, tz) +
     (r.status !== 'done' ? ` · ${r.status}` : '')
 
   // Defaults: A = newest run, B = unset until picked.

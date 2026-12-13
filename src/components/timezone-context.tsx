@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 type TimeZoneContextValue = {
@@ -10,6 +11,18 @@ type TimeZoneContextValue = {
 }
 
 const TIMEZONE_STORAGE_KEY = 'timezone'
+// Mirrored into a cookie so server-rendered pages (run lists, the Inspector,
+// Compare) format times in the same zone — see src/utils/timezone.ts.
+const TIMEZONE_COOKIE = 'tz'
+
+const readTimeZoneCookie = (): string | null => {
+  const match = document.cookie.match(/(?:^|; )tz=([^;]*)/)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+const writeTimeZoneCookie = (zone: string) => {
+  document.cookie = `${TIMEZONE_COOKIE}=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax`
+}
 const FALLBACK_TIMEZONE = 'UTC'
 
 const TimeZoneContext = createContext<TimeZoneContextValue | undefined>(
@@ -45,6 +58,7 @@ const fallbackValue: TimeZoneContextValue = {
 }
 
 export function TimeZoneProvider({ children }: { children: ReactNode }) {
+  const router = useRouter()
   const [timeZone, setTimeZoneState] = useState(FALLBACK_TIMEZONE)
   const [timeZoneOptions, setTimeZoneOptions] = useState<string[]>([
     FALLBACK_TIMEZONE,
@@ -61,6 +75,13 @@ export function TimeZoneProvider({ children }: { children: ReactNode }) {
 
     setTimeZoneOptions(options)
     setTimeZoneState(initialTimeZone)
+    // First visit (or a zone chosen before the cookie existed): tell the
+    // server, then re-render so server-formatted times match.
+    if (readTimeZoneCookie() !== initialTimeZone) {
+      writeTimeZoneCookie(initialTimeZone)
+      router.refresh()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -82,6 +103,8 @@ export function TimeZoneProvider({ children }: { children: ReactNode }) {
     setTimeZoneState(nextTimeZone)
     setTimeZoneOptions((prev) => ensureTimeZoneOption(prev, nextTimeZone))
     window.localStorage.setItem(TIMEZONE_STORAGE_KEY, nextTimeZone)
+    writeTimeZoneCookie(nextTimeZone)
+    router.refresh()
   }
 
   const value = useMemo(

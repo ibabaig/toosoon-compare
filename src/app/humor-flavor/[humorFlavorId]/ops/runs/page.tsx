@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import { namesByProfileId } from '../who-ran-it'
 
@@ -23,15 +24,6 @@ type RunRow = {
   finished_datetime_utc: string | null
 }
 
-const fmt = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : '—'
 
 const statusChip = (status: string) => {
   const tone =
@@ -55,6 +47,7 @@ export default async function OpsRunsPage({
   if (!Number.isFinite(flavorId)) notFound()
 
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -151,7 +144,7 @@ export default async function OpsRunsPage({
                       className="border-t border-[rgb(var(--gloss)/0.3)] hover:bg-[rgb(var(--panel)/0.5)] dark:border-[rgb(var(--gloss)/0.1)]"
                     >
                       <td className="whitespace-nowrap px-3 py-2 text-[12px] text-[rgb(var(--muted))]">
-                        {fmt(run.started_datetime_utc)}
+                        {formatShort(run.started_datetime_utc, tz)}
                       </td>
                       <td className="px-3 py-2">
                         <Link

@@ -152,18 +152,19 @@ export default function TimezoneSelect() {
 
   return (
     <div ref={wrapperRef} className="relative">
-      {/* PM feedback: picking a zone seemed to do nothing. It only changes the
-          clock times shown on caption lists, so say that up front. */}
+      {/* PM feedback: picking a zone seemed to do nothing. It now changes every
+          run and caption time (server pages read it from a cookie), and the
+          label says so. */}
       <div className="flex items-center gap-2">
       <label
         htmlFor={inputId}
         className="hidden whitespace-nowrap text-xs font-semibold text-[rgb(var(--muted))] xl:inline"
-        title="Changes the time zone used for caption timestamps (e.g. on a flavor's Captions page). Nothing else on the page depends on it."
+        title="Time zone for every run and caption time in the app: run lists, the Inspector, Compare and Captions."
       >
         Show times in
       </label>
       <div
-        title="Time zone for caption timestamps (a flavor's Captions page). Other pages don't use it."
+        title="Time zone for every run and caption time: run lists, the Inspector, Compare and Captions."
         className="flex h-8 w-56 items-center gap-2 rounded-full border border-[rgb(var(--muted)/0.4)] bg-[rgb(var(--panel)/0.85)] px-3 transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[rgb(var(--accent-strong))] dark:bg-[rgb(var(--panel)/0.1)]">
         <input
           id={inputId}

@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import AppHeader from '@/components/app-header'
 import { createClient } from '@/utils/supabase/server'
+import { formatFull, formatShort, getRequestTimeZone } from '@/utils/timezone'
 
 import type { DbStep } from '../ops2/trace-lib'
 
@@ -42,6 +43,7 @@ export default async function OpsReverse2Page({
   if (!Number.isFinite(flavorId)) notFound()
 
   const supabase = await createClient({ readOnly: true })
+  const tz = await getRequestTimeZone()
   const {
     data: { user },
     error: authError,
@@ -203,12 +205,7 @@ export default async function OpsReverse2Page({
   const runLabelOf = (r: RunRow) =>
     (r.label || r.study_image_set_slug || r.id.slice(0, 8)) +
     ' · ' +
-    new Date(r.started_datetime_utc).toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    }) +
+    formatShort(r.started_datetime_utc, tz) +
     (r.status !== 'done' ? ` · ${r.status}` : '')
 
   // Baseline RUN for the prompt diffs (?diff=<runId> | 'none'). Prompts get
@@ -264,7 +261,7 @@ export default async function OpsReverse2Page({
             selectedRun
               ? runLabelOf(selectedRun) +
                 ' · started ' +
-                new Date(selectedRun.started_datetime_utc).toLocaleString()
+                formatFull(selectedRun.started_datetime_utc, tz)
               : 'no archived reverse runs yet — run a chain or batch on the Reverse Flavor Maker (ops-reverse) page first'
           }
           specSteps={selectedRun?.spec?.steps ?? []}
