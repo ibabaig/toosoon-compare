@@ -6,7 +6,8 @@
 2. https://toosoon-compare-v2.vercel.app
 3. https://toosoon-compare-v3.vercel.app
 
-Use flavor **85** for the compare page. Have the home page open with a text-first flavor selected.
+Use flavor **85** for the compare page, opened on the exact pair the script uses:
+`/humor-flavor/85/ops-reverse2/compare?source=batches&a=4:85&b=5:85` (Feb 6 vs Feb 9; without `a`/`b` the page opens on the newest batch instead). To show a run in the live app, use flavor **130** or **171**, which run on Gemini. Have the home page open with a text-first flavor selected.
 
 ---
 

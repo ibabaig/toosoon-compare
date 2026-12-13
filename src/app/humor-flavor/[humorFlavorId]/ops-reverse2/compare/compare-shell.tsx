@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 
 import { OPS2_CSS } from '../../ops2/trace-lib'
 
-import { COMPARE_CSS } from './compare-ui'
+import { COMPARE_CSS } from './compare-css'
 
 export type Source = 'runs' | 'batches'
 
