@@ -13,8 +13,13 @@
 3. Make the browser window about **1440 × 900**. Full screen on a 14–15" laptop is close enough.
 4. Keep the app's default dark theme.
 
-### B. Open these six tabs, in this order, signed in
-Sign in on each with your Columbia Google account. After sign-in, each tab should come back to its own address.
+### B. Sign in once per version, then open the tabs
+Every tab of the same version shares one sign-in, so **only sign in twice**: once on v2 and once on v3.
+Click "Sign in" in **one tab at a time**. Starting sign-in in two tabs of the same version at once makes the first one fail with "Failed to exchange code".
+
+1. Open **https://toosoon-compare-v2.vercel.app**, click sign in, and choose your Columbia Google account. Wait until you're back on the v2 home page.
+2. Open **https://toosoon-compare-v3.vercel.app** in a new tab and sign in the same way. Wait until you're back on the v3 home page.
+3. Now open the other four tabs. They'll already be signed in, so you don't need to click sign in on them.
 
 | Tab | URL | Check that you see |
 |---|---|---|
@@ -25,7 +30,7 @@ Sign in on each with your Columbia Google account. After sign-in, each tab shoul
 | 5 · v3 runs | https://toosoon-compare-v3.vercel.app/runs | A table of runs with times |
 | 6 · v3 Sidechat | https://toosoon-compare-v3.vercel.app/humor-flavor/171/reverse | Scroll to the Sidechat box: a "live Sidechat feed isn't connected" notice |
 
-If a tab lands on `toosoon-compare.vercel.app` after sign-in, reopen that tab's URL from the table.
+If a tab shows the sign-in page anyway, refresh it (⌘R). It picks up the sign-in from the other tab.
 
 ### C. Reset the state
 1. **Tabs 1 and 3 (v2 and v3 home):** clear the flavor search box and set the kind filter to **"All kinds"**.
@@ -122,8 +127,8 @@ If a tab lands on `toosoon-compare.vercel.app` after sign-in, reopen that tab's 
 ## If something goes wrong
 | Problem | Fix |
 |---|---|
-| A tab shows the sign-in page | Sign in again, then reopen that tab's URL from Part 1. |
-| Signing in on v2 lands on `toosoon-compare.vercel.app` | Open the v2 URL again; you'll stay signed in there. |
+| A tab shows the sign-in page | Refresh it (⌘R). If it's still signed out, sign in on that tab only, then refresh the version's other tab. |
+| "Failed to exchange code" | Sign-in was started in two tabs of the same version. Close the extra tab, then sign in again in one tab. |
 | The v3 compare numbers aren't 5 / 4 / 18 | Check that the URL ends in `?source=batches&a=4:85&b=5:85`. |
 | A page loads slowly | The database sleeps when idle. Load every tab once a few minutes before recording. |
 | The v2 compare page looks plain or unstyled | Expected (a v2 bug, fixed in v3). Only show it for the 5 seconds in step 4. |

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 
+import { siteOriginFor } from '@/utils/site-origin'
 import { createClient } from '@/utils/supabase/server'
 
 export async function POST(request: Request) {
   const requestUrl = new URL(request.url)
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? requestUrl.origin
+  const origin = siteOriginFor(request) ?? requestUrl.origin
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signOut({ scope: 'local' })

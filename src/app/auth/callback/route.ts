@@ -1,40 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { siteOriginFor } from '@/utils/site-origin'
 import { createClient } from '@/utils/supabase/server'
 import type { ProfileAdminFlag } from '@/types/profile'
 
 const FALLBACK_SITE_URL = 'http://localhost:3003'
 
-const getConfiguredSiteOrigin = () => {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()
-  if (!siteUrl) {
-    return null
-  }
-
-  try {
-    return new URL(siteUrl).origin
-  } catch {
-    return null
-  }
-}
-
-const getRequestOrigin = (request: NextRequest) => {
-  const configuredSiteOrigin = getConfiguredSiteOrigin()
-  if (configuredSiteOrigin) {
-    return configuredSiteOrigin
-  }
-
-  const forwardedHost =
-    request.headers.get('x-forwarded-host') ?? request.headers.get('host')
-  const forwardedProto =
-    request.headers.get('x-forwarded-proto') ??
-    (forwardedHost?.includes('localhost') ? 'http' : 'https')
-
-  if (forwardedHost) {
-    return `${forwardedProto}://${forwardedHost}`
-  }
-
-  return FALLBACK_SITE_URL
-}
+// Same origin the sign-in started from, so the redirect after sign-in stays
+// on that address (see utils/site-origin.ts).
+const getRequestOrigin = (request: NextRequest) => siteOriginFor(request) ?? FALLBACK_SITE_URL
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)

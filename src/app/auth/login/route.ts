@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 
+import { siteOriginFor } from '@/utils/site-origin'
 import { createClient } from '@/utils/supabase/server'
 
 export async function POST(request: Request) {
   const requestUrl = new URL(request.url)
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  // Return to the address the user started on (see utils/site-origin.ts).
+  const siteUrl = siteOriginFor(request)
   const origin = siteUrl ?? requestUrl.origin
 
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
